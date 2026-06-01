@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<title>PROSPECT 2 EXAM</title>
+
+<style>
+body{
+font-family:sans-serif;
+direction:rtl;
+background:#0b1220;
+color:#fff;
+margin:0;
+padding:0;
+}
+
+.container{
+max-width:950px;
+margin:20px auto;
+background:#111827;
+padding:20px;
+border-radius:12px;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:1px solid #334155;
+padding-bottom:10px;
+margin-bottom:10px;
+}
+
+.timer{
+color:#ff4d4d;
+font-weight:bold;
+font-size:18px;
+}
+
+.info{
+background:#1f2937;
+padding:10px;
+border-radius:8px;
+margin-bottom:10px;
+font-size:14px;
+line-height:1.8;
+}
+
+select{
+width:100%;
+padding:10px;
+margin-bottom:10px;
+border-radius:6px;
+}
+
+.question{
+padding:10px;
+border-bottom:1px solid #334155;
+}
+
+.question p{
+font-weight:bold;
+margin-bottom:6px;
+}
+
+button{
+padding:10px 15px;
+margin-top:10px;
+background:#2563eb;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+.result{
+margin-top:20px;
+padding:10px;
+background:#0f172a;
+border-radius:8px;
+line-height:1.8;
+}
+
+.correct{color:#22c55e;}
+.wrong{color:#ef4444;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<h2>📘 PROSPECT 2 EXAM</h2>
+<div class="timer">⏱ <span id="time">20:00</span></div>
+</div>
+
+<div class="info">
+📌 هر آزمون ۲۰ سوال دارد (دیکته + گرامر + خطایابی + ریدینگ)<br>
+📌 دیکته فقط از واژگان کتاب و ورک‌بوک است<br>
+📌 زمان آزمون ۲۰ دقیقه است
+</div>
+
+<select id="examSelect" onchange="loadExam()">
+<option value="0">آزمون 1 - Unit Basics</option>
+<option value="1">آزمون 2 - Grammar Focus</option>
+<option value="2">آزمون 3 - Vocabulary</option>
+<option value="3">آزمون 4 - Error Detection</option>
+<option value="4">آزمون 5 - Final Exam</option>
+</select>
+
+<form id="quizForm"></form>
+
+<button onclick="submitExam()">پایان آزمون</button>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+
+const exams=[
+
+/* ================= EXAM 1 ================= */
+[
+{q:"DICTATION: school",o:["school","scholl"],a:0},
+{q:"DICTATION: student",o:["student","studant"],a:0},
+{q:"DICTATION: teacher",o:["teacher","techer"],a:0},
+{q:"DICTATION: classroom",o:["classroom","classrom"],a:0},
+{q:"DICTATION: homework",o:["homework","home work"],a:0},
+{q:"DICTATION: notebook",o:["notebook","note book"],a:0},
+{q:"DICTATION: pencil",o:["pencil","pensil"],a:0},
+{q:"DICTATION: dictionary",o:["dictionary","dictionery"],a:0},
+{q:"DICTATION: exercise",o:["exercise","exersice"],a:0},
+{q:"DICTATION: lesson",o:["lesson","leson"],a:0},
+
+{q:"GRAMMAR: He ____ to school every day.",o:["go","goes"],a:1},
+{q:"GRAMMAR: I ____ reading.",o:["am","is"],a:0},
+{q:"GRAMMAR: She ____ a book.",o:["reads","read"],a:0},
+{q:"GRAMMAR: They ____ playing.",o:["are","is"],a:0},
+{q:"GRAMMAR: I ____ a pen.",o:["have","has"],a:0},
+
+{q:"ERROR: He don't like it.",o:["True","False"],a:1},
+{q:"ERROR: I am agree.",o:["True","False"],a:1},
+
+/* READING */
+{q:"READING: Ali is a student. He goes to school every day. He likes English.",o:["True","False"],a:0},
+{q:"READING: Ali is a teacher.",o:["True","False"],a:1},
+{q:"READING: Ali goes to school every day.",o:["True","False"],a:0}
+],
+
+/* ================= EXAM 2 ================= */
+[
+{q:"DICTATION: grammar",o:["grammar","grammer"],a:0},
+{q:"DICTATION: vocabulary",o:["vocabulary","vocablary"],a:0},
+{q:"DICTATION: workbook",o:["workbook","work book"],a:0},
+{q:"DICTATION: English",o:["English","Englsh"],a:0},
+{q:"DICTATION: notebook",o:["notebook","note book"],a:0},
+
+{q:"GRAMMAR: She ____ English.",o:["speaks","speak"],a:0},
+{q:"GRAMMAR: They ____ at home.",o:["are","is"],a:0},
+{q:"GRAMMAR: He ____ finished.",o:["has","have"],a:0},
+{q:"GRAMMAR: I ____ a book.",o:["have","has"],a:0},
+{q:"GRAMMAR: We ____ playing.",o:["are","is"],a:0},
+
+{q:"ERROR: She don't go.",o:["True","False"],a:1},
+{q:"ERROR: He is more taller.",o:["True","False"],a:1},
+
+{q:"READING: Sara studies English every day. She likes reading books.",o:["True","False"],a:0},
+{q:"READING: Sara hates English.",o:["True","False"],a:1},
+{q:"READING: Sara studies every day.",o:["True","False"],a:0}
+],
+
+/* ================= EXAM 3 ================= */
+[
+{q:"DICTATION: school",o:["school","scholl"],a:0},
+{q:"DICTATION: student",o:["student","studant"],a:0},
+{q:"DICTATION: teacher",o:["teacher","techer"],a:0},
+{q:"DICTATION: pencil",o:["pencil","pensil"],a:0},
+{q:"DICTATION: dictionary",o:["dictionary","dictionery"],a:0},
+
+{q:"GRAMMAR: He ____ to school.",o:["goes","go"],a:0},
+{q:"GRAMMAR: They ____ playing.",o:["are","is"],a:0},
+{q:"GRAMMAR: She ____ English.",o:["speaks","speak"],a:0},
+{q:"GRAMMAR: I ____ reading.",o:["am","is"],a:0},
+{q:"GRAMMAR: He ____ a book.",o:["reads","read"],a:0},
+
+{q:"ERROR: I am agree.",o:["True","False"],a:1},
+{q:"ERROR: He don't like it.",o:["True","False"],a:1},
+
+{q:"READING: Tom plays football every day. He is a student.",o:["True","False"],a:0},
+{q:"READING: Tom is a teacher.",o:["True","False"],a:1},
+{q:"READING: Tom plays football.",o:["True","False"],a:0}
+],
+
+/* ================= EXAM 4 ================= */
+[
+{q:"DICTATION: notebook",o:["notebook","note book"],a:0},
+{q:"DICTATION: classroom",o:["classroom","classrom"],a:0},
+{q:"DICTATION: homework",o:["homework","home work"],a:0},
+{q:"DICTATION: exercise",o:["exercise","exersice"],a:0},
+{q:"DICTATION: lesson",o:["lesson","leson"],a:0},
+
+{q:"GRAMMAR: She ____ working.",o:["is","are"],a:0},
+{q:"GRAMMAR: They ____ home.",o:["are","is"],a:0},
+{q:"GRAMMAR: He ____ finished.",o:["has","have"],a:0},
+{q:"GRAMMAR: I ____ a pen.",o:["have","has"],a:0},
+{q:"GRAMMAR: We ____ English.",o:["study","studies"],a:0},
+
+{q:"ERROR: She don't go.",o:["True","False"],a:1},
+{q:"ERROR: I am agree.",o:["True","False"],a:1},
+
+{q:"READING: Mike reads books every night. He likes English.",o:["True","False"],a:0},
+{q:"READING: Mike hates reading.",o:["True","False"],a:1},
+{q:"READING: Mike reads every night.",o:["True","False"],a:0}
+],
+
+/* ================= EXAM 5 ================= */
+[
+{q:"DICTATION: vocabulary",o:["vocabulary","vocablary"],a:0},
+{q:"DICTATION: grammar",o:["grammar","grammer"],a:0},
+{q:"DICTATION: workbook",o:["workbook","work book"],a:0},
+{q:"DICTATION: English",o:["English","Englsh"],a:0},
+{q:"DICTATION: final exam",o:["final exam","final exan"],a:0},
+
+{q:"GRAMMAR: He ____ school.",o:["goes","go"],a:0},
+{q:"GRAMMAR: She ____ English.",o:["speaks","speak"],a:0},
+{q:"GRAMMAR: They ____ playing.",o:["are","is"],a:0},
+{q:"GRAMMAR: I ____ reading.",o:["am","is"],a:0},
+{q:"GRAMMAR: He ____ a book.",o:["reads","read"],a:0},
+
+{q:"ERROR: He don't know.",o:["True","False"],a:1},
+{q:"ERROR: I am agree.",o:["True","False"],a:1},
+
+{q:"READING: Anna studies hard. She wants to pass the exam.",o:["True","False"],a:0},
+{q:"READING: Anna never studies.",o:["True","False"],a:1},
+{q:"READING: Anna wants to pass.",o:["True","False"],a:0}
+]
+
+];
+
+let current=0;
+let timer;
+let time=20*60;
+
+function loadExam(){
+current=document.getElementById("examSelect").value;
+render();
+resetTimer();
+}
+
+function render(){
+let f=document.getElementById("quizForm");
+f.innerHTML="";
+exams[current].forEach((q,i)=>{
+let d=document.createElement("div");
+d.className="question";
+d.innerHTML=`<p>${i+1}. ${q.q}</p>`+
+q.o.map((op,j)=>
+`<label><input type="radio" name="q${i}" value="${j}"> ${op}</label><br>`
+).join("");
+f.appendChild(d);
+});
+}
+
+function resetTimer(){
+clearInterval(timer);
+time=20*60;
+timer=setInterval(()=>{
+let m=Math.floor(time/60);
+let s=time%60;
+document.getElementById("time").innerText=`${m}:${s<10?"0"+s:s}`;
+time--;
+if(time<0) submitExam();
+},1000);
+}
+
+function submitExam(){
+clearInterval(timer);
+
+let score=0;
+let details="";
+
+exams[current].forEach((q,i)=>{
+let a=document.querySelector(`input[name=q${i}]:checked`);
+let user=a?parseInt(a.value):-1;
+
+if(user===q.a){
+score++;
+details+=`✔ سوال ${i+1} درست<br>`;
+}else{
+details+=`✘ سوال ${i+1} | جواب درست: ${q.o[q.a]}<br>`;
+}
+});
+
+document.getElementById("result").innerHTML=
+`📊 نمره: ${score}/20<br>
+📈 درصد: ${(score/20)*100}%<br><br>
+📘 تحلیل:<br>${details}`;
+}
+
+render();
+
+</script>
+
+</body>
+</html>
